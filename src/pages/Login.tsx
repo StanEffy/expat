@@ -166,13 +166,14 @@ const Login = () => {
           email: formData.email,
           username: formData.username,
           password: formData.password,
-          invite_code: formData.inviteCode,
+          // Backend expects `invitecode` (expat.User json tag); other names fail binding with 400.
+          invitecode: formData.inviteCode.trim(),
         }),
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Registration failed");
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || errorData.error || "Registration failed");
       }
 
       // Automatically log in after registration
